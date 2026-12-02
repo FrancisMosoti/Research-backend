@@ -1,0 +1,20 @@
+### abstract submission
+POST http://localhost:8000/api/abstract-submissions
+Content-Type: application/json
+
+{
+   
+ "abstract_name": "Artificial Intelligence in Healthcare",
+  "author_name": "Francis Mosoti",
+  "author_email": "francis@example.com",
+  "author_phone": "+254700123456",
+  "author_country": "Kenya",
+  "abstract_summary": "This study investigates...",
+  "document_path": "abstracts/Gh4jkL.pdf",
+  "status": "pending",
+  "created_at": "2026-12-02T09:00:00.000000Z"
+}
+
+### abstract fetch
+GET http://localhost:8000/api/abstract-submissions
+Content-Type: application/json

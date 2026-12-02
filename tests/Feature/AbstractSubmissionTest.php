@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AbstractSubmission;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AbstractSubmissionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_invalid_submission_returns_field_specific_errors(): void
+    {
+        $response = $this->postJson('/api/abstract-submissions', [
+            'abstract_name' => '',
+            'author_email' => 'not-an-email',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonPath('success', false)
+            ->assertJsonStructure([
+                'message',
+                'errors' => [
+                    'abstract_name',
+                    'author_name',
+                    'author_email',
+                    'author_phone',
+                    'author_country',
+                    'abstract_summary',
+                ],
+            ])
+            ->assertJsonMissingPath('errors.document');
+    }
+
+    public function test_valid_submission_stores_document_and_returns_submission(): void
+    {
+        Storage::fake('public');
+
+        $response = $this->post('/api/abstract-submissions', [
+            'abstract_name' => 'Research abstract',
+            'author_name' => 'Alex Example',
+            'author_email' => 'alex@example.com',
+            'author_phone' => '+1234567890',
+            'author_country' => 'Exampleland',
+            'abstract_summary' => 'A summary of the research.',
+            'document' => UploadedFile::fake()->create('abstract.pdf', 100, 'application/pdf'),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.abstract_name', 'Research abstract');
+
+        $submission = AbstractSubmission::firstOrFail();
+        Storage::disk('public')->assertExists($submission->document_path);
+    }
+
+    public function test_submission_without_document_is_saved_with_null_document_path(): void
+    {
+        $response = $this->postJson('/api/abstract-submissions', [
+            'abstract_name' => 'Research abstract',
+            'author_name' => 'Alex Example',
+            'author_email' => 'alex@example.com',
+            'author_phone' => '+1234567890',
+            'author_country' => 'Exampleland',
+            'abstract_summary' => 'A summary of the research.',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.document_path', null);
+
+        $this->assertNull(AbstractSubmission::firstOrFail()->document_path);
+    }
+}

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\InvitationController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\UserController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -22,8 +23,9 @@ Route::get('/reset-password/{token}', function (Request $request, string $token)
         'email' => $request->query('email'),
     ]);
 })->name('password.reset');
-Route::post('/invite/accept',
-[InvitationController::class,'accept']);
+Route::get('/invite/accept/{token}', [InvitationController::class, 'show'])
+    ->name('invitation.accept');
+Route::post('/invite/accept/{token}',[InvitationController::class,'accept']);
 
 Route::post(
     '/abstract-submissions',
@@ -34,7 +36,11 @@ Route::post(
 Route::middleware('auth:sanctum')->group(function () {
 
 Route::post('/logout',[AuthController::class,'logout']);
-   
+Route::post('/invite', [InvitationController::class, 'invite']);
+Route::post('/invite/resend', [InvitationController::class, 'resend']);
+Route::get('/invitations', [InvitationController::class, 'index']);
+
+    Route::get('/users', [UserController::class, 'index']);
 
     Route::get(
         '/abstract-submissions/{id}',

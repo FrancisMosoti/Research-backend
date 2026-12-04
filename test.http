@@ -39,4 +39,7 @@ Content-Type: application/json
     "password": "password"
 }
 
+### invite user
+POST http://localhost/api/invite
+
 #  "token": "1|OM1Vxh3bPSX6i0cRYMCEQzTMGdTDgMIF9fgVkACX8e4f43df",

@@ -18,3 +18,25 @@ Content-Type: application/json
 ### abstract fetch
 GET http://localhost:8000/api/abstract-submissions
 Content-Type: application/json
+
+### Register a new user
+POST http://localhost:8000/api/register
+Content-Type: application/json
+
+{
+    "name": "Frank Frank",
+    "email": "francismosoti20@gmail.com",
+    "password": "password",
+    "password_confirmation": "password"
+}
+
+### Login
+POST http://localhost:8000/api/login
+Content-Type: application/json
+
+{
+    "email": "francismosoti20@gmail.com",
+    "password": "password"
+}
+
+#  "token": "1|OM1Vxh3bPSX6i0cRYMCEQzTMGdTDgMIF9fgVkACX8e4f43df",

@@ -18,6 +18,9 @@ class AbstractSubmissionController extends Controller
             'author_email' => 'required|email',
             'author_phone' => 'required|string|max:50',
             'author_country' => 'required|string|max:100',
+            'institution' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'category' => 'required|string|max:255',
             'abstract_summary' => 'required|string',
             'document' => 'nullable|mimes:pdf,doc,docx|max:10240'
         ]);
@@ -40,6 +43,9 @@ class AbstractSubmissionController extends Controller
             'author_email' => $request->input('author_email'),
             'author_phone' => $request->input('author_phone'),
             'author_country' => $request->input('author_country'),
+            'institution' => $request->input('institution'),
+            'city' => $request->input('city'),
+            'category' => $request->input('category'),
             'abstract_summary' => $request->input('abstract_summary'),
             'document_path' => $filePath
         ]);

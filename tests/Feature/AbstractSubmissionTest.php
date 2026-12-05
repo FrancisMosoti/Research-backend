@@ -29,6 +29,9 @@ class AbstractSubmissionTest extends TestCase
                     'author_email',
                     'author_phone',
                     'author_country',
+                    'institution',
+                    'city',
+                    'category',
                     'abstract_summary',
                 ],
             ])
@@ -45,13 +48,19 @@ class AbstractSubmissionTest extends TestCase
             'author_email' => 'alex@example.com',
             'author_phone' => '+1234567890',
             'author_country' => 'Exampleland',
+            'institution' => 'Example University',
+            'city' => 'Example City',
+            'category' => 'Health Sciences',
             'abstract_summary' => 'A summary of the research.',
             'document' => UploadedFile::fake()->create('abstract.pdf', 100, 'application/pdf'),
         ], ['Accept' => 'application/json']);
 
         $response->assertCreated()
             ->assertJsonPath('success', true)
-            ->assertJsonPath('data.abstract_name', 'Research abstract');
+            ->assertJsonPath('data.abstract_name', 'Research abstract')
+            ->assertJsonPath('data.institution', 'Example University')
+            ->assertJsonPath('data.city', 'Example City')
+            ->assertJsonPath('data.category', 'Health Sciences');
 
         $submission = AbstractSubmission::firstOrFail();
         Storage::disk('public')->assertExists($submission->document_path);
@@ -65,6 +74,9 @@ class AbstractSubmissionTest extends TestCase
             'author_email' => 'alex@example.com',
             'author_phone' => '+1234567890',
             'author_country' => 'Exampleland',
+            'institution' => 'Example University',
+            'city' => 'Example City',
+            'category' => 'Health Sciences',
             'abstract_summary' => 'A summary of the research.',
         ]);
 

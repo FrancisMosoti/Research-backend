@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Mail\AbstractSubmissionReceivedMail;
 use App\Http\Controllers\Controller;
 use App\Models\AbstractSubmission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class AbstractSubmissionController extends Controller
 {
@@ -47,8 +50,12 @@ class AbstractSubmissionController extends Controller
             'city' => $request->input('city'),
             'category' => $request->input('category'),
             'abstract_summary' => $request->input('abstract_summary'),
-            'document_path' => $filePath
+            'document_path' => $filePath,
+            'reference_number' => $this->generateReferenceNumber(),
         ]);
+
+        Mail::to($submission->author_email)
+            ->send(new AbstractSubmissionReceivedMail($submission));
 
         return response()->json([
             'success' => true,
@@ -56,6 +63,17 @@ class AbstractSubmissionController extends Controller
             'data' => $submission
         ], 201);
 
+    }
+
+    private function generateReferenceNumber(): string
+    {
+        do {
+            $referenceNumber = Str::upper(Str::random(8));
+        } while (AbstractSubmission::query()
+            ->where('reference_number', $referenceNumber)
+            ->exists());
+
+        return $referenceNumber;
     }
 
     public function index()

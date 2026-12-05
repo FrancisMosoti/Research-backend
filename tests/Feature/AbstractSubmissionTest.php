@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\AbstractSubmission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use App\Mail\AbstractSubmissionReceivedMail;
 use Tests\TestCase;
 
 class AbstractSubmissionTest extends TestCase
@@ -41,6 +43,7 @@ class AbstractSubmissionTest extends TestCase
     public function test_valid_submission_stores_document_and_returns_submission(): void
     {
         Storage::fake('public');
+        Mail::fake();
 
         $response = $this->post('/api/abstract-submissions', [
             'abstract_name' => 'Research abstract',
@@ -63,11 +66,20 @@ class AbstractSubmissionTest extends TestCase
             ->assertJsonPath('data.category', 'Health Sciences');
 
         $submission = AbstractSubmission::firstOrFail();
+        $this->assertMatchesRegularExpression('/^[A-Z0-9]{8}$/', $submission->reference_number);
+        $response->assertJsonPath('data.reference_number', $submission->reference_number);
         Storage::disk('public')->assertExists($submission->document_path);
+
+        Mail::assertSent(AbstractSubmissionReceivedMail::class, function (AbstractSubmissionReceivedMail $mail) use ($submission) {
+            return $mail->hasTo($submission->author_email)
+                && $mail->submission->reference_number === $submission->reference_number;
+        });
     }
 
     public function test_submission_without_document_is_saved_with_null_document_path(): void
     {
+        Mail::fake();
+
         $response = $this->postJson('/api/abstract-submissions', [
             'abstract_name' => 'Research abstract',
             'author_name' => 'Alex Example',

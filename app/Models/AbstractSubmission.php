@@ -18,5 +18,6 @@ class AbstractSubmission extends Model
         'abstract_summary',
         'document_path',
         'status',
+        'reference_number',
     ];
 }

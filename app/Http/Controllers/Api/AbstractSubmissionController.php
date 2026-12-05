@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Mail\AbstractSubmissionReceivedMail;
+use App\Mail\AbstractSubmissionStatusUpdatedMail;
 use App\Http\Controllers\Controller;
 use App\Models\AbstractSubmission;
 use Illuminate\Http\Request;
@@ -87,13 +88,18 @@ class AbstractSubmissionController extends Controller
     {
         $submission = AbstractSubmission::findOrFail($id);
 
-        $request->validate([
+        $validated = $request->validate([
             'status' => 'required|in:pending,approved,rejected'
         ]);
 
-        $submission->update([
-            'status' => $request->status
-        ]);
+        if ($submission->status !== $validated['status']) {
+            $submission->update([
+                'status' => $validated['status'],
+            ]);
+
+            Mail::to($submission->author_email)
+                ->send(new AbstractSubmissionStatusUpdatedMail($submission));
+        }
 
         return response()->json([
             'message' => 'Status updated'
